@@ -17,7 +17,7 @@
 const char* ssid = "Elitexv";
 const char* password = "Elite113#";
 
-// TWILIO CONFIG
+
 
 const String TWILIO_ACCOUNT_SID = "AC262010cf1cebeb88a57c27471e38380a";
 const String TWILIO_AUTH_TOKEN  = "a705f6651a0f7ed79d16746c37d8cb70";
@@ -25,30 +25,27 @@ const String TWILIO_AUTH_TOKEN  = "a705f6651a0f7ed79d16746c37d8cb70";
 const String TO_NUMBER   = "+2347060438205";
 const String FROM_NUMBER = "+14155238886";
 
-// ===============================
-// HARDWARE PINS
-// ===============================
+
+
 #define MQ2_PIN        34
 #define BUZZER_PIN     25
 #define GAS_THRESHOLD  1200
 
-// ===============================
-// VARIABLES
-// ===============================
+
+
 int gasLevel = 0;
 String alarmStatus = "SAFE";
 
 unsigned long lastAlertTime = 0;
 const unsigned long ALERT_COOLDOWN = 300000; // 5 mins
 
-bool blynkNotificationSent = false; // Prevents spamming your phone with push alerts
+bool blynkNotificationSent = false; 
 
 AsyncWebServer server(80);
 BlynkTimer blynkTimer; 
 
-// ===============================
-// ADVANCED UI HTML DASHBOARD
-// ===============================
+
+
 const char index_html[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
 <html>
@@ -152,9 +149,8 @@ setInterval(() => {
 </html>
 )rawliteral";
 
-// ===============================
-// SEND WHATSAPP ALERT (TWILIO)
-// ===============================
+
+
 void sendTwilioWhatsApp(String message)
 {
     if(WiFi.status() == WL_CONNECTED)
@@ -175,14 +171,14 @@ void sendTwilioWhatsApp(String message)
     }
 }
 
-// =======================================================
-// CLOUD STREAM DATA SYNC
-// =======================================================
+
+
+
 void syncBlynkTelemetry() 
 {
     gasLevel = analogRead(MQ2_PIN);
 
-    // Stream live value out to Virtual Pin V0 widget
+    
     Blynk.virtualWrite(V0, gasLevel);
 
     if(gasLevel > GAS_THRESHOLD)
@@ -193,14 +189,15 @@ void syncBlynkTelemetry()
         delay(150);
         digitalWrite(BUZZER_PIN, LOW);
 
-        // 1. Trigger Blynk App Push Notification (Runs instantly once per leak event)
+
+        
         if (!blynkNotificationSent) {
             Blynk.logEvent("gas_alert");
             blynkNotificationSent = true; 
             Serial.println("[Blynk Cloud] Push notification successfully logged.");
         }
 
-        // 2. Trigger Twilio WhatsApp Notification Routine (with 5 min cooldown window)
+       
         if(millis() - lastAlertTime > ALERT_COOLDOWN || lastAlertTime == 0)
         {
             String message = "🚨 GAS LEAK DETECTED!\nDangerous thresholds detected on Elishas Gas leak Node.\nCurrent Value: " + String(gasLevel);
@@ -213,14 +210,13 @@ void syncBlynkTelemetry()
         alarmStatus = "SAFE";
         digitalWrite(BUZZER_PIN, LOW);
         
-        // Reset the push flag once the room is clear of gas
+       
         blynkNotificationSent = false; 
     }
 }
 
-// ===============================
-// SETUP
-// ===============================
+
+
 void setup()
 {
     Serial.begin(115200);
@@ -253,7 +249,7 @@ void setup()
 }
 
 
-// MAIN OPERATION LOOP
+
 
 void loop()
 {
